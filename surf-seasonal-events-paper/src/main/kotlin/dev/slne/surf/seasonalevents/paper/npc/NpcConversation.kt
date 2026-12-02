@@ -11,11 +11,12 @@ import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
 import dev.slne.surf.seasonalevents.paper.collect.CollectService
 import dev.slne.surf.seasonalevents.paper.collect.InventorySpace
 import dev.slne.surf.seasonalevents.paper.collect.PlayerClaims
-import dev.slne.surf.seasonalevents.paper.command.errorMessage
 import dev.slne.surf.seasonalevents.paper.command.inventoryFullMessage
 import dev.slne.surf.seasonalevents.paper.command.unavailableMessage
 import dev.slne.surf.seasonalevents.paper.gui.LootItems
 import dev.slne.surf.seasonalevents.paper.hud.GiftHud
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.plugin
 import dev.slne.surf.seasonalevents.paper.render.ViewService
 import kotlinx.coroutines.withContext
@@ -33,15 +34,16 @@ internal object NpcConversation {
 
     /** Talks to [player] as NPC [npcName] of event [eventId]; can be called from any thread. */
     suspend fun talk(player: Player, eventId: ULong, npcName: String, speaker: Component) {
+        val language = player.language()
         val status = when (val outcome = rpcCall { progressRpc.visitNpc(player.uniqueId, eventId, npcName) }) {
-            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage())
+            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage(language))
             is RpcOutcome.Ok -> outcome.value
         }
         val today = LocalDate.now(SeasonalTime.ZONE)
         val dialog = when {
-            status !is NpcStatus.Active -> NpcDialogs.resting(speaker)
-            status.firstVisit -> NpcDialogs.intro(speaker, status, today)
-            else -> NpcDialogs.progress(speaker, status, today)
+            status !is NpcStatus.Active -> NpcDialogs.resting(language, speaker)
+            status.firstVisit -> NpcDialogs.intro(language, speaker, status, today)
+            else -> NpcDialogs.progress(language, speaker, status, today)
         }
         withContext(plugin.entityDispatcher(player)) { player.showDialog(dialog) }
 
@@ -57,9 +59,10 @@ internal object NpcConversation {
         PlayerClaims.exclusive(player.uniqueId) { claim(player, eventId, speaker) }
 
     private suspend fun claim(player: Player, eventId: ULong, speaker: Component) {
+        val language = player.language()
         val preview = when (val outcome = rpcCall { progressRpc.previewReward(player.uniqueId, eventId) }) {
-            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage())
-            is RpcOutcome.Ok -> outcome.value as? RewardResult.Preview ?: return player.sendMessage(outcome.value.message())
+            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage(language))
+            is RpcOutcome.Ok -> outcome.value as? RewardResult.Preview ?: return player.sendMessage(outcome.value.message(language))
         }
 
         // Nothing is booked yet, so a full inventory just stops here.
@@ -67,18 +70,18 @@ internal object NpcConversation {
         val fits = withContext(plugin.entityDispatcher(player)) {
             InventorySpace.fits(player.inventory.storageContents, items)
         }
-        if (!fits) return player.sendMessage(inventoryFullMessage())
+        if (!fits) return player.sendMessage(inventoryFullMessage(language))
 
         val result = when (val outcome = rpcCall { progressRpc.claimReward(player.uniqueId, eventId, preview.packageId) }) {
-            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage())
+            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage(language))
             is RpcOutcome.Ok -> outcome.value
         }
-        if (result !is RewardResult.Granted) return player.sendMessage(result.message())
+        if (result !is RewardResult.Granted) return player.sendMessage(result.message(language))
 
         withContext(plugin.entityDispatcher(player)) {
             CollectService.give(player, LootItems.decode(result.lootPackage.items))
             celebrate(player)
-            player.showDialog(NpcDialogs.thanks(speaker))
+            player.showDialog(NpcDialogs.thanks(language, speaker))
         }
         GiftHud.showProgress(player)
     }
@@ -89,13 +92,16 @@ internal object NpcConversation {
     }
 
     /** Only for the cases in which nothing is handed out. */
-    private fun RewardResult.message(): Component = when (this) {
-        is RewardResult.Preview, is RewardResult.Granted -> error("Not a denial: $this")
-        is RewardResult.NotYet -> errorMessage("Das Geschenk gibt es erst, wenn alle anderen Geschenke gefunden sind.")
-        RewardResult.AlreadyClaimed -> errorMessage("Dieses Geschenk hast du schon bekommen.")
-        RewardResult.NoReward -> errorMessage("Für dieses Event gibt es kein Geschenk vom NPC.")
-        RewardResult.NoActiveEvent -> errorMessage("Das Event dieses Geschenks läuft nicht mehr.")
-        RewardResult.NotVisited -> errorMessage("Sprich zuerst mit dem Event-NPC.")
-        RewardResult.PackageUnavailable -> errorMessage("Das Geschenk hat sich gerade geändert. Sprich den NPC noch einmal an.")
-    }
+    private fun RewardResult.message(language: String): Component = translate(
+        language,
+        when (this) {
+            is RewardResult.Preview, is RewardResult.Granted -> error("Not a denial: $this")
+            is RewardResult.NotYet -> "seasonal-events.npc.reward.not-yet"
+            RewardResult.AlreadyClaimed -> "seasonal-events.npc.reward.already-claimed"
+            RewardResult.NoReward -> "seasonal-events.npc.reward.no-reward"
+            RewardResult.NoActiveEvent -> "seasonal-events.npc.reward.no-active-event"
+            RewardResult.NotVisited -> "seasonal-events.npc.reward.not-visited"
+            RewardResult.PackageUnavailable -> "seasonal-events.npc.reward.package-unavailable"
+        },
+    )
 }

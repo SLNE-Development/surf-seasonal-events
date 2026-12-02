@@ -14,6 +14,7 @@ import dev.slne.surf.seasonalevents.paper.command.message
 import dev.slne.surf.seasonalevents.paper.command.unavailableMessage
 import dev.slne.surf.seasonalevents.paper.gui.LootItems
 import dev.slne.surf.seasonalevents.paper.hud.GiftHud
+import dev.slne.surf.seasonalevents.paper.i18n.language
 import dev.slne.surf.seasonalevents.paper.plugin
 import dev.slne.surf.seasonalevents.paper.render.FakeBlockRenderer.toLocation
 import dev.slne.surf.seasonalevents.paper.render.ViewService
@@ -39,10 +40,11 @@ object CollectService {
     }
 
     private suspend fun collect(player: Player, marker: EventMarker) {
+        val language = player.language()
         val preview = when (val outcome = rpcCall { progressRpc.previewCollect(player.uniqueId, marker.id) }) {
-            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage())
+            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage(language))
             is RpcOutcome.Ok -> outcome.value as? PreviewResult.Preview
-                ?: return outcome.value.denialMessage()?.let(player::sendMessage) ?: Unit
+                ?: return outcome.value.denialMessage(language)?.let(player::sendMessage) ?: Unit
         }
 
         // Nothing is booked yet, so a full inventory just stops here.
@@ -50,10 +52,10 @@ object CollectService {
         val fits = withContext(plugin.entityDispatcher(player)) {
             InventorySpace.fits(player.inventory.storageContents, items)
         }
-        if (!fits) return player.sendMessage(inventoryFullMessage())
+        if (!fits) return player.sendMessage(inventoryFullMessage(language))
 
         val result = when (val outcome = rpcCall { progressRpc.collect(player.uniqueId, marker.id, preview.packageId) }) {
-            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage())
+            is RpcOutcome.Unavailable -> return player.sendMessage(unavailableMessage(language))
             is RpcOutcome.Ok -> outcome.value
         }
 
@@ -65,7 +67,7 @@ object CollectService {
             }
             ViewService.reload(player)
         }
-        player.sendMessage(result.message(itemCount = items.sumOf { it.amount }))
+        player.sendMessage(result.message(language, itemCount = items.sumOf { it.amount }))
         if (result is CollectResult.Success) GiftHud.showProgress(player)
     }
 

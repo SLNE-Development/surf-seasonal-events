@@ -1,42 +1,36 @@
 package dev.slne.surf.seasonalevents.paper.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.seasonalevents.api.result.CollectResult
 import dev.slne.surf.seasonalevents.api.result.PreviewResult
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import net.kyori.adventure.text.Component
 
 // Chat messages when a player clicks their block.
 
-private val notYours = errorMessage("Dieser Block gehört nicht dir.")
-private val alreadyCollected = errorMessage("Diesen Block hast du schon gefunden.")
-private val dailyLimitReached = errorMessage("Du hast für heute genug gefunden. Komm morgen wieder!")
-private val nothingLeft = errorMessage("Du hast schon alle Belohnungen dieses Events erhalten.")
-private val noActiveEvent = errorMessage("Gerade läuft kein Event.")
+private const val NOT_YOURS = "seasonal-events.collect.not-yours"
+private const val ALREADY_COLLECTED = "seasonal-events.collect.already-collected"
+private const val DAILY_LIMIT_REACHED = "seasonal-events.collect.daily-limit-reached"
+private const val NOTHING_LEFT = "seasonal-events.collect.nothing-left"
+private const val NO_ACTIVE_EVENT = "seasonal-events.collect.no-active-event"
 
 /** Only for the cases that deny collecting; a preview itself is not shown. */
-fun PreviewResult.denialMessage(): Component? = when (this) {
+fun PreviewResult.denialMessage(language: String): Component? = when (this) {
     is PreviewResult.Preview -> null
-    PreviewResult.NotYours -> notYours
-    PreviewResult.AlreadyCollected -> alreadyCollected
-    PreviewResult.DailyLimitReached -> dailyLimitReached
-    PreviewResult.NothingLeft -> nothingLeft
-    PreviewResult.NoActiveEvent -> noActiveEvent
+    PreviewResult.NotYours -> translate(language, NOT_YOURS)
+    PreviewResult.AlreadyCollected -> translate(language, ALREADY_COLLECTED)
+    PreviewResult.DailyLimitReached -> translate(language, DAILY_LIMIT_REACHED)
+    PreviewResult.NothingLeft -> translate(language, NOTHING_LEFT)
+    PreviewResult.NoActiveEvent -> translate(language, NO_ACTIVE_EVENT)
 }
 
-fun CollectResult.message(itemCount: Int): Component = when (this) {
-    is CollectResult.Success -> buildText {
-        appendSuccessPrefix()
-        success("Gefunden! Du hast ")
-        variableValue(itemCount.toString())
-        success(if (itemCount == 1) " Item erhalten." else " Items erhalten.")
-    }
-
-    CollectResult.NotYours -> notYours
-    CollectResult.AlreadyCollected -> alreadyCollected
-    CollectResult.DailyLimitReached -> dailyLimitReached
-    CollectResult.NothingLeft -> nothingLeft
-    CollectResult.NoActiveEvent -> noActiveEvent
-    CollectResult.PackageUnavailable -> errorMessage("Die Belohnung hat sich gerade geändert. Klicke noch einmal.")
+fun CollectResult.message(language: String, itemCount: Int): Component = when (this) {
+    is CollectResult.Success -> translate(language, "seasonal-events.collect.success", "count" to itemCount)
+    CollectResult.NotYours -> translate(language, NOT_YOURS)
+    CollectResult.AlreadyCollected -> translate(language, ALREADY_COLLECTED)
+    CollectResult.DailyLimitReached -> translate(language, DAILY_LIMIT_REACHED)
+    CollectResult.NothingLeft -> translate(language, NOTHING_LEFT)
+    CollectResult.NoActiveEvent -> translate(language, NO_ACTIVE_EVENT)
+    CollectResult.PackageUnavailable -> translate(language, "seasonal-events.collect.package-unavailable")
 }
 
-fun inventoryFullMessage(): Component = errorMessage("Dein Inventar ist zu voll für diese Belohnung. Mach Platz und klicke noch einmal.")
+fun inventoryFullMessage(language: String): Component = translate(language, "seasonal-events.collect.inventory-full")

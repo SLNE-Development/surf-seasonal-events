@@ -1,6 +1,6 @@
 package dev.slne.surf.seasonalevents.paper.npc
 
-import dev.jorel.commandapi.CommandAPI
+import dev.jorel.commandapi.CommandAPIPaper
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.argument
@@ -8,7 +8,6 @@ import dev.jorel.commandapi.kotlindsl.literalArgument
 import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.slne.surf.api.core.command.args.awaiting
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend
 import dev.slne.surf.npc.api.npc.Npc
@@ -18,9 +17,11 @@ import dev.slne.surf.seasonalevents.core.client.rpc.RpcOutcome
 import dev.slne.surf.seasonalevents.core.client.rpc.eventRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
 import dev.slne.surf.seasonalevents.paper.command.argument.SeasonalEventArgument
-import dev.slne.surf.seasonalevents.paper.command.errorMessage
 import dev.slne.surf.seasonalevents.paper.command.message
 import dev.slne.surf.seasonalevents.paper.command.unavailableMessage
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.sendTranslated
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.render.ViewService
 import dev.slne.surf.seasonalevents.paper.util.permission.SeasonalEventsPermissions
 import net.kyori.adventure.audience.Audience
@@ -37,19 +38,21 @@ internal fun CommandTree.npcSubcommand() = literalArgument("npc") {
         stringArgument("npc") {
             replaceSuggestions(ArgumentSuggestions.strings { NpcLinks.names().toTypedArray() })
 
-            anyExecutorSuspend { sender, args -> sender.link(args.npc(), args.awaiting("event")) }
+            anyExecutorSuspend { sender, args -> sender.link(args.npc(sender), args.awaiting("event")) }
 
             literalArgument("remove") {
-                anyExecutorSuspend { sender, args -> sender.unlink(args.npc(), args.awaiting("event")) }
+                anyExecutorSuspend { sender, args -> sender.unlink(args.npc(sender), args.awaiting("event")) }
             }
         }
     }
 }
 
-/** Reads the `npc` argument; an unknown name becomes a normal command error. */
-private fun CommandArguments.npc(): Npc {
+/** Reads the `npc` argument; an unknown name becomes a normal command error in the [sender]'s language. */
+private fun CommandArguments.npc(sender: Audience): Npc {
     val name = this["npc"] as String
-    return NpcLinks.find(name) ?: throw CommandAPI.failWithString("Unbekannter NPC '$name'.")
+    return NpcLinks.find(name) ?: throw CommandAPIPaper.failWithAdventureComponent(
+        translate(sender.language(), "seasonal-events.npc.unknown", "npc" to name),
+    )
 }
 
 /**
@@ -65,41 +68,27 @@ private suspend fun Audience.link(npc: Npc, event: SeasonalEvent) {
     } catch (e: Exception) {
         log.atWarning().withCause(e).log("Could not link NPC %s to event %s", npc.uniqueName, event.name)
         setNpc(event, previous)
-        return sendMessage(errorMessage("Der NPC konnte nicht verknüpft werden, es bleibt alles wie vorher."))
+        return sendTranslated("seasonal-events.npc.link-failed")
     }
     // The previous NPC no longer talks for the event; its leftover property is only cleaned up.
-    if (previous != null && previous != npc.uniqueName) NpcLinks.find(previous)?.let { runCatching { NpcLinks.unlink(it) } }
+    val replaced = previous?.takeIf { it != npc.uniqueName }
+    if (replaced != null) NpcLinks.find(replaced)?.let { runCatching { NpcLinks.unlink(it) } }
 
-    sendText {
-        appendSuccessPrefix()
-        success("Der NPC ")
-        variableValue(npc.uniqueName)
-        success(" gehört jetzt zum Event ")
-        variableValue(event.name)
-        success(". Spieler sehen die Blöcke erst, nachdem sie einmal mit ihm gesprochen haben.")
-        if (previous != null && previous != npc.uniqueName) {
-            appendNewInfoPrefixedLine {
-                info("Er ersetzt ")
-                variableValue(previous)
-                info(", der nicht mehr für das Event spricht.")
-            }
-        }
+    if (replaced != null) {
+        sendTranslated("seasonal-events.npc.linked-replacing", "npc" to npc.uniqueName, "event" to event.name, "previous" to replaced)
+    } else {
+        sendTranslated("seasonal-events.npc.linked", "npc" to npc.uniqueName, "event" to event.name)
     }
 }
 
 private suspend fun Audience.unlink(npc: Npc, event: SeasonalEvent) {
     if (event.npcName != npc.uniqueName) {
-        return sendMessage(errorMessage("Der NPC ${npc.uniqueName} gehört nicht zum Event ${event.name}."))
+        return sendTranslated("seasonal-events.npc.not-linked", "npc" to npc.uniqueName, "event" to event.name)
     }
     if (!setNpc(event, null)) return
     // The event no longer points to the NPC, so a failure here leaves only a harmless leftover property.
     runCatching { NpcLinks.unlink(npc) }
-    sendText {
-        appendSuccessPrefix()
-        success("Der NPC ")
-        variableValue(npc.uniqueName)
-        success(" gehört zu keinem Event mehr. Die Blöcke sind jetzt auch ohne NPC-Besuch sichtbar.")
-    }
+    sendTranslated("seasonal-events.npc.unlinked", "npc" to npc.uniqueName)
 }
 
 /**
@@ -109,11 +98,11 @@ private suspend fun Audience.unlink(npc: Npc, event: SeasonalEvent) {
 private suspend fun Audience.setNpc(event: SeasonalEvent, npcName: String?): Boolean {
     val outcome = rpcCall { eventRpc.setNpc(event.id, npcName) }
     if (outcome !is RpcOutcome.Ok) {
-        sendMessage(unavailableMessage())
+        sendMessage(unavailableMessage(language()))
         return false
     }
     if (outcome.value !is UpdateEventResult.Success) {
-        sendMessage(outcome.value.message())
+        sendMessage(outcome.value.message(language()))
         return false
     }
     ViewService.reloadAll()

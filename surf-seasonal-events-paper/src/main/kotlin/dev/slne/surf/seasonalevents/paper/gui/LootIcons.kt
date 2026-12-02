@@ -1,7 +1,5 @@
 package dev.slne.surf.seasonalevents.paper.gui
 
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.buildLore
 import dev.slne.surf.api.paper.builder.displayName
@@ -14,81 +12,95 @@ import dev.slne.surf.seasonalevents.api.event.SeasonalEvent
 import dev.slne.surf.seasonalevents.api.loot.LootPackage
 import dev.slne.surf.seasonalevents.api.loot.PackageCoverage
 import dev.slne.surf.seasonalevents.api.marker.EventMarker
-import net.kyori.adventure.text.format.TextDecoration
+import dev.slne.surf.seasonalevents.paper.i18n.plain
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import java.time.Instant
 
-// Buttons and items of the loot GUIs, in the surf menu style. The icons need the surf resource pack.
+// Buttons and items of the loot GUIs, in the surf menu style, in the viewer's language. The icons need the
+// surf resource pack.
 
-private fun icon(
-    type: ViewIconType,
-    color: ViewIconColor,
-    name: SurfComponentBuilder.() -> Unit,
-    description: String,
-): ItemStack = viewIcon(type, color) {
-    displayName(name)
+private const val KEY = "seasonal-events.gui"
+
+/** A hint line of the lore (small caps in the spacer colour, written in the text of [key]). */
+private fun hint(language: String, key: String) = translate(language, key)
+
+private fun icon(type: ViewIconType, color: ViewIconColor, language: String, name: String): ItemStack = viewIcon(type, color) {
+    displayName { append(translate(language, "$KEY.$name.name")) }
     buildLore {
         emptyLine()
-        line { spacer(description.toSmallCaps()) }
+        line { append(hint(language, "$KEY.$name.description")) }
         emptyLine()
     }
 }
 
-val closeIcon = icon(ViewIconType.CROSS, ViewIconColor.RED, { primary("Schließen", TextDecoration.BOLD) }, "Das Menü schließen")
+fun closeIcon(language: String) = icon(ViewIconType.CROSS, ViewIconColor.RED, language, "close")
 
-val newPackageIcon = icon(
-    ViewIconType.PLUS, ViewIconColor.GREEN,
-    { success("Neues Paket", TextDecoration.BOLD) },
-    "Pakete ohne festen Tag werden zufällig vergeben",
-)
+fun newPackageIcon(language: String) = icon(ViewIconType.PLUS, ViewIconColor.GREEN, language, "new-package")
 
-val backIcon = icon(ViewIconType.ARROW_LEFT, ViewIconColor.WHITE, { primary("Zurück", TextDecoration.BOLD) }, "Speichern und zur Übersicht")
+fun backIcon(language: String) = icon(ViewIconType.ARROW_LEFT, ViewIconColor.WHITE, language, "back")
 
-val deleteIcon = icon(ViewIconType.MINUS, ViewIconColor.RED, { error("Paket löschen", TextDecoration.BOLD) }, "Fragt vorher nach")
+fun deleteIcon(language: String) = icon(ViewIconType.MINUS, ViewIconColor.RED, language, "delete")
 
-fun fixedDayIcon(lootPackage: LootPackage): ItemStack = viewIcon(ViewIconType.BELL, ViewIconColor.YELLOW) {
-    displayName { primary("Fester Tag", TextDecoration.BOLD) }
+fun fixedDayIcon(language: String, lootPackage: LootPackage): ItemStack = viewIcon(ViewIconType.BELL, ViewIconColor.YELLOW) {
+    displayName { append(translate(language, "$KEY.fixed-day.name")) }
     buildLore {
         emptyLine()
-        line { variableKey("Aktuell: "); variableValue(lootPackage.distribution()) }
-        line { spacer("Optional: an diesem Tag bekommt jeder dieses Paket".toSmallCaps()) }
-        line { spacer("Ohne festen Tag ist es Teil des Zufallspools".toSmallCaps()) }
+        line { append(translate(language, "$KEY.current", "value" to lootPackage.distribution(language))) }
+        line { append(hint(language, "$KEY.fixed-day.description-1")) }
+        line { append(hint(language, "$KEY.fixed-day.description-2")) }
         emptyLine()
     }
 }
 
 /** An entry of the overview: name, content and how it is handed out. */
-fun packageIcon(lootPackage: LootPackage): ItemStack = buildItem(Material.CHEST) {
+fun packageIcon(language: String, lootPackage: LootPackage): ItemStack = buildItem(Material.CHEST) {
     val stacks = LootItems.decode(lootPackage.items)
     displayName { primary(lootPackage.name) }
     buildLore {
         emptyLine()
-        line { variableKey("Inhalt: "); variableValue(if (stacks.isEmpty()) "leer, wird nie vergeben" else "${stacks.size} Stapel") }
-        line { variableKey("Vergabe: "); variableValue(lootPackage.distribution()) }
+        line {
+            append(
+                if (stacks.isEmpty()) {
+                    translate(language, "$KEY.package.content-empty")
+                } else {
+                    translate(language, "$KEY.package.content", "count" to stacks.size)
+                },
+            )
+        }
+        line { append(translate(language, "$KEY.package.distribution", "value" to lootPackage.distribution(language))) }
         emptyLine()
-        line { spacer("Klicken zum Bearbeiten".toSmallCaps()) }
+        line { append(hint(language, "$KEY.package.click")) }
     }
 }
 
 /** "zufällig" for the random pool, otherwise the fixed day, or that the NPC hands it out. */
-private fun LootPackage.distribution(): String {
-    val day = fixedDay?.let(LootItems::formatDay) ?: return "zufällig"
-    return if (npcReward) "vom NPC ab $day" else "fest am $day"
+private fun LootPackage.distribution(language: String): String {
+    val day = fixedDay?.let(LootItems::formatDay) ?: return plain(language, "$KEY.distribution.random")
+    return plain(language, if (npcReward) "$KEY.distribution.npc" else "$KEY.distribution.fixed", "day" to day)
 }
 
 /** Toggles whether the event's NPC hands the package out instead of a block on the map. */
-fun npcRewardIcon(lootPackage: LootPackage): ItemStack =
+fun npcRewardIcon(language: String, lootPackage: LootPackage): ItemStack =
     viewIcon(ViewIconType.USERS, if (lootPackage.npcReward) ViewIconColor.GREEN else ViewIconColor.WHITE) {
-        displayName { primary("NPC-Belohnung", TextDecoration.BOLD) }
+        displayName { append(translate(language, "$KEY.npc-reward.name")) }
         buildLore {
             emptyLine()
-            line { variableKey("Aktuell: "); variableValue(if (lootPackage.npcReward) "an" else "aus") }
-            line { spacer("Der NPC übergibt dieses Paket ab seinem festen Tag,".toSmallCaps()) }
-            line { spacer("sobald alle Blöcke der Tage davor gefunden sind".toSmallCaps()) }
-            line { spacer("Braucht einen festen Tag, nur ein Paket pro Event".toSmallCaps()) }
+            line {
+                append(
+                    translate(
+                        language,
+                        "$KEY.current",
+                        "value" to plain(language, if (lootPackage.npcReward) "$KEY.npc-reward.on" else "$KEY.npc-reward.off"),
+                    ),
+                )
+            }
+            line { append(hint(language, "$KEY.npc-reward.description-1")) }
+            line { append(hint(language, "$KEY.npc-reward.description-2")) }
+            line { append(hint(language, "$KEY.npc-reward.description-3")) }
             emptyLine()
-            line { spacer("Klicken zum Umschalten".toSmallCaps()) }
+            line { append(hint(language, "$KEY.npc-reward.click")) }
         }
     }
 
@@ -96,58 +108,53 @@ fun npcRewardIcon(lootPackage: LootPackage): ItemStack =
  * Explains how packages are handed out in the event's mode and whether there are enough of them:
  * one package per day in `DAILY`, one per found block in `COLLECT`, each at most once per player.
  */
-fun lootInfoIcon(event: SeasonalEvent, packages: List<LootPackage>, markers: List<EventMarker>): ItemStack {
+fun lootInfoIcon(language: String, event: SeasonalEvent, packages: List<LootPackage>, markers: List<EventMarker>): ItemStack {
     val coverage = coverage(event, packages, markers)
     val filled = coverage?.covered ?: packages.count { it.items.isNotEmpty() && !it.npcReward }
     val needed = coverage?.needed
     /** Packages still to fill; null if there are enough. */
     val missing = needed?.minus(filled)?.takeIf { it > 0 }
 
+    fun info(key: String) = translate(language, "$KEY.info.$key")
+
     return viewIcon(ViewIconType.QUESTION_MARK, if (missing == null) ViewIconColor.BLUE else ViewIconColor.YELLOW) {
-        displayName { primary("So werden Pakete vergeben", TextDecoration.BOLD) }
+        displayName { append(info("name")) }
         buildLore {
             emptyLine()
-            when (event.mode) {
-                EventMode.DAILY -> {
-                    line { info("Jeder Spieler findet pro Tag einen Block") }
-                    line { info("und bekommt dafür ein Paket.") }
-                    line { info("Ein Paket mit festem Tag hat an dem Tag Vorrang,") }
-                    line { info("sonst kommt ein zufälliges ohne festen Tag.") }
-                    line { info("Ist ein Block auf einen Tag festgelegt, gilt er") }
-                    line { info("für alle und kann später nachgeholt werden.") }
-                    line { info("Die NPC-Belohnung gibt nur der NPC aus.") }
-                }
-
-                EventMode.COLLECT -> {
-                    line { info("Jeder gefundene Block gibt ein zufälliges Paket.") }
-                    line { info("Feste Tage gibt es in diesem Modus nicht.") }
-                }
+            val explanation = when (event.mode) {
+                EventMode.DAILY -> (1..7).map { "daily-$it" }
+                EventMode.COLLECT -> listOf("collect-1", "collect-2")
             }
-            line { info("Jedes Paket bekommt ein Spieler höchstens einmal.") }
+            explanation.forEach { key -> line { append(info(key)) } }
+            line { append(info("once-per-player")) }
             emptyLine()
-            line { variableKey("Nutzbare Pakete: "); variableValue(filled.toString()) }
+            line { append(translate(language, "$KEY.info.usable", "count" to filled.toString())) }
             if (event.mode == EventMode.DAILY) {
-                line { spacer("Feste Pakete zählen nur an Tagen mit Block".toSmallCaps()) }
+                line { append(hint(language, "$KEY.info.fixed-days-hint")) }
             }
             line {
-                variableKey("Benötigt: ")
-                variableValue(
+                append(
                     when {
-                        needed == null -> "1 pro Event-Tag (kein Enddatum gesetzt)"
-                        event.mode == EventMode.DAILY -> "mindestens $needed (1 pro Tag mit Block)"
-                        else -> "mindestens $needed (1 pro Block)"
+                        needed == null -> info("needed-no-end")
+                        event.mode == EventMode.DAILY ->
+                            translate(language, "$KEY.info.needed-daily", "count" to needed.toString())
+                        else -> translate(language, "$KEY.info.needed-collect", "count" to needed.toString())
                     },
                 )
             }
             if (missing != null) {
                 emptyLine()
-                line { warning("Zu wenige Pakete: so kann das Event nicht starten.") }
+                line { append(info("too-few")) }
                 line {
-                    warning(
-                        when (event.mode) {
-                            EventMode.DAILY -> "Noch $missing befüllen, feste Tage prüfen oder ein früheres Ende wählen."
-                            EventMode.COLLECT -> "Noch $missing befüllen oder Blöcke entmarkieren."
-                        },
+                    append(
+                        translate(
+                            language,
+                            when (event.mode) {
+                                EventMode.DAILY -> "$KEY.info.fix-daily"
+                                EventMode.COLLECT -> "$KEY.info.fix-collect"
+                            },
+                            "count" to missing.toString(),
+                        ),
                     )
                 }
             }

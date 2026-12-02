@@ -1,7 +1,7 @@
 package dev.slne.surf.seasonalevents.paper.command
 
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.jorel.commandapi.CommandAPI
+import dev.jorel.commandapi.CommandAPIPaper
 import dev.jorel.commandapi.kotlindsl.argument
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
@@ -13,7 +13,6 @@ import dev.jorel.commandapi.executors.CommandArguments
 import dev.slne.surf.api.core.command.args.awaiting
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.lifetime
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.args.MiniMessageArgument
 import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
@@ -21,13 +20,16 @@ import dev.slne.surf.seasonalevents.api.event.EventMode
 import dev.slne.surf.seasonalevents.api.event.EventState
 import dev.slne.surf.seasonalevents.api.event.SeasonalEvent
 import dev.slne.surf.seasonalevents.api.progress.PlayerStatus
+import dev.slne.surf.seasonalevents.api.result.StartEventResult
 import dev.slne.surf.seasonalevents.core.client.rpc.RpcOutcome
 import dev.slne.surf.seasonalevents.core.client.rpc.eventRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.progressRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
 import dev.slne.surf.seasonalevents.paper.command.argument.SeasonalEventArgument
 import dev.slne.surf.seasonalevents.paper.gui.openLootOverview
-import dev.slne.surf.seasonalevents.api.result.StartEventResult
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.sendTranslated
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.npc.EventNpcs
 import dev.slne.surf.seasonalevents.paper.npc.NpcLinks
 import dev.slne.surf.seasonalevents.paper.npc.npcSubcommand
@@ -37,7 +39,6 @@ import dev.slne.surf.seasonalevents.paper.time.DateArgumentParser
 import dev.slne.surf.seasonalevents.paper.util.permission.SeasonalEventsPermissions
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.entity.Player
 import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
@@ -57,7 +58,7 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
     literalArgument("info") {
         withPermission(SeasonalEventsPermissions.COMMAND_INFO)
         argument(SeasonalEventArgument("event")) {
-            anyExecutorSuspend { sender, args -> sender.sendMessage(eventInfoMessage(args.awaiting("event"))) }
+            anyExecutorSuspend { sender, args -> sender.sendMessage(eventInfoMessage(sender.language(), args.awaiting("event"))) }
         }
     }
 
@@ -84,7 +85,7 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
                 anyExecutorSuspend { sender, args ->
                     val event: SeasonalEvent = args.awaiting("event")
                     val displayName = args["displayName"] as Component
-                    sender.reply({ eventRpc.setDisplayName(event.id, displayName) }) { it.message() }
+                    sender.reply({ eventRpc.setDisplayName(event.id, displayName) }) { language, result -> result.message(language) }
                 }
             }
         }
@@ -96,7 +97,7 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
         argument(SeasonalEventArgument("event")) {
             anyExecutorSuspend { sender, args -> sender.start(args.awaiting("event"), endsAt = null) }
             greedyStringArgument("end") {
-                anyExecutorSuspend { sender, args -> sender.start(args.awaiting("event"), parseEnd(args)) }
+                anyExecutorSuspend { sender, args -> sender.start(args.awaiting("event"), sender.parseEnd(args)) }
             }
         }
     }
@@ -108,8 +109,8 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
             greedyStringArgument("end") {
                 anyExecutorSuspend { sender, args ->
                     val event: SeasonalEvent = args.awaiting("event")
-                    val endsAt = parseEnd(args)
-                    sender.reply({ eventRpc.setEnd(event.id, endsAt) }) { it.message() }
+                    val endsAt = sender.parseEnd(args)
+                    sender.reply({ eventRpc.setEnd(event.id, endsAt) }) { language, result -> result.message(language) }
                 }
             }
         }
@@ -121,7 +122,9 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
         argument(SeasonalEventArgument("event")) {
             playerExecutorSuspend { player, args ->
                 val event: SeasonalEvent = args.awaiting("event")
-                if (event.state == EventState.ENDED) return@playerExecutorSuspend player.sendMessage(lootOfEndedEventMessage(event.name))
+                if (event.state == EventState.ENDED) {
+                    return@playerExecutorSuspend player.sendMessage(lootOfEndedEventMessage(player.language(), event.name))
+                }
                 openLootOverview(player, event)
             }
         }
@@ -163,8 +166,12 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
         argument(SeasonalEventArgument("event")) {
             anyExecutorSuspend { sender, args ->
                 val event: SeasonalEvent = args.awaiting("event")
-                sender.confirm("Event ${event.name} mit allen Markern, Paketen und Fortschritten löschen", SeasonalEventsPermissions.COMMAND_DELETE) {
-                    reply({ eventRpc.delete(event.id) }) { it.message(event.name) }
+                sender.confirm(
+                    "seasonal-events.delete.confirm",
+                    SeasonalEventsPermissions.COMMAND_DELETE,
+                    "event" to event.name,
+                ) {
+                    reply({ eventRpc.delete(event.id) }) { language, result -> result.message(language, event.name) }
                     ViewService.reloadAll()
                 }
             }
@@ -175,77 +182,85 @@ fun seasonalEventsCommand() = commandTree("seasonalevents") {
     if (EventNpcs.enabled) npcSubcommand()
 }
 
-/** Runs an RPC call and sends its message, or the "unavailable" message if the microservice is down. */
-internal suspend fun <T> Audience.reply(call: suspend () -> T, message: (T) -> Component) {
+/**
+ * Runs an RPC call and sends its message in the receiver's language, or the "unavailable" message if the
+ * microservice is down.
+ */
+internal suspend fun <T> Audience.reply(call: suspend () -> T, message: (language: String, result: T) -> Component) {
+    val language = language()
     when (val outcome = rpcCall(call)) {
-        is RpcOutcome.Ok -> sendMessage(message(outcome.value))
-        is RpcOutcome.Unavailable -> sendMessage(unavailableMessage())
+        is RpcOutcome.Ok -> sendMessage(message(language, outcome.value))
+        is RpcOutcome.Unavailable -> sendMessage(unavailableMessage(language))
     }
 }
 
-/** Reads the `end` argument; an invalid date becomes a normal command error. */
-private fun parseEnd(args: CommandArguments): Instant? = try {
+/** Reads the `end` argument; an invalid date becomes a normal command error in this sender's language. */
+private fun Audience.parseEnd(args: CommandArguments): Instant? = try {
     DateArgumentParser.parse(args["end"] as String)
 } catch (_: IllegalArgumentException) {
-    throw CommandAPI.failWithString("Ungültiges Datum. Beispiel: ${DateArgumentParser.EXAMPLE} oder none")
+    throw CommandAPIPaper.failWithAdventureComponent(
+        translate(language(), "seasonal-events.command.invalid-date", "example" to DateArgumentParser.EXAMPLE),
+    )
 }
 
 /**
- * Asks for confirmation with a clickable `[HIER]`. The click works once, within one minute, and only
- * for someone holding [permission]; [action] then runs on the plugin scope.
+ * Asks for confirmation with the question of [questionKey] (with [placeholders]) followed by a clickable
+ * button (`{button}` in the text). The click works once, within one minute, and only for someone holding
+ * [permission]; [action] then runs on the plugin scope.
  */
-internal fun Audience.confirm(question: String, permission: String, action: suspend Audience.() -> Unit) = sendText {
-    appendWarningPrefix()
-    warning("$question? Das kann nicht rückgängig gemacht werden. ")
-    append {
-        error("[HIER]", TextDecoration.BOLD)
-        hoverEvent(buildText { warning("Klicken zum Bestätigen") })
+internal fun Audience.confirm(
+    questionKey: String,
+    permission: String,
+    vararg placeholders: Pair<String, Any?>,
+    action: suspend Audience.() -> Unit,
+) {
+    val language = language()
+    val button = buildText {
+        append(translate(language, "seasonal-events.confirm.button"))
+        hoverEvent(translate(language, "seasonal-events.confirm.hover"))
         clickCallbackWithOptions {
             requiresPermission(permission)
             callback { clicker -> plugin.launch { clicker.action() } }
             options { uses(1).lifetime(1.minutes) }
         }
     }
+    sendMessage(translate(language, questionKey, *placeholders, "button" to button))
 }
 
 private suspend fun Audience.create(args: CommandArguments, dailyLimit: Int) {
     val name = args["name"] as String
     val mode = EventMode.valueOf((args["mode"] as String).uppercase())
     val markerLimit = args["markerLimit"] as Int
-    reply({ eventRpc.create(name, mode, markerLimit, dailyLimit) }) { it.message(name) }
+    reply({ eventRpc.create(name, mode, markerLimit, dailyLimit) }) { language, result -> result.message(language, name) }
 }
 
 private suspend fun Audience.start(event: SeasonalEvent, endsAt: Instant?) {
+    val language = language()
     val outcome = rpcCall { eventRpc.start(event.id, endsAt) }
-    if (outcome !is RpcOutcome.Ok) return sendMessage(unavailableMessage())
-    sendMessage(outcome.value.message(event))
+    if (outcome !is RpcOutcome.Ok) return sendMessage(unavailableMessage(language))
+    sendMessage(outcome.value.message(language, event))
     ViewService.reloadAll()
 
     // While an NPC is required, nobody sees a block without it, so a missing NPC must not go unnoticed.
     val started = (outcome.value as? StartEventResult.Success)?.event ?: return
     if (!started.npcVisitRequired) return
-    if (!EventNpcs.enabled) {
-        return sendMessage(buildText {
-            appendWarningPrefix()
-            warning("Das Event braucht den NPC ${started.npcName}, aber surf-npc läuft nicht. Ohne ihn sieht niemand die Blöcke.")
-        })
-    }
-    NpcLinks.missingNpcWarning(started)?.let(::sendMessage)
+    if (!EventNpcs.enabled) return sendTranslated("seasonal-events.start.npc-plugin-missing", "npc" to started.npcName)
+    NpcLinks.missingNpcWarning(language, started)?.let(::sendMessage)
 }
 
 private suspend fun Audience.confirmStop() {
     val active = when (val outcome = rpcCall { eventRpc.getActiveEvent() }) {
-        is RpcOutcome.Unavailable -> return sendMessage(unavailableMessage())
-        is RpcOutcome.Ok -> outcome.value ?: return sendMessage(errorMessage("Es läuft gerade kein Event."))
+        is RpcOutcome.Unavailable -> return sendMessage(unavailableMessage(language()))
+        is RpcOutcome.Ok -> outcome.value ?: return sendTranslated("seasonal-events.common.no-active-event")
     }
 
-    confirm("Event ${active.name} wirklich beenden", SeasonalEventsPermissions.COMMAND_STOP) {
+    confirm("seasonal-events.stop.confirm", SeasonalEventsPermissions.COMMAND_STOP, "event" to active.name) {
         // Do not stop a different event that was started after the confirmation was sent.
         val current = rpcCall { eventRpc.getActiveEvent() }
         if (current is RpcOutcome.Ok && current.value?.id != active.id) {
-            return@confirm sendMessage(errorMessage("Das Event ${active.name} läuft nicht mehr."))
+            return@confirm sendTranslated("seasonal-events.stop.no-longer-active", "event" to active.name)
         }
-        reply({ eventRpc.stop() }) { it.message() }
+        reply({ eventRpc.stop() }) { language, result -> result.message(language) }
         ViewService.reloadAll()
     }
 }
@@ -255,10 +270,11 @@ private suspend fun Audience.confirmStop() {
  * call), the player's blocks are removed right away instead of on the next ticker run.
  */
 private suspend fun Player.showStatus() {
+    val language = language()
     val outcome = rpcCall { progressRpc.getStatus(uniqueId) }
-    if (outcome !is RpcOutcome.Ok) return sendMessage(unavailableMessage())
+    if (outcome !is RpcOutcome.Ok) return sendMessage(unavailableMessage(language))
 
-    sendMessage(outcome.value.message())
+    sendMessage(outcome.value.message(language))
     if (outcome.value == PlayerStatus.NoActiveEvent && ViewService.cache.markers(uniqueId).isNotEmpty()) {
         ViewService.reload(this)
     }

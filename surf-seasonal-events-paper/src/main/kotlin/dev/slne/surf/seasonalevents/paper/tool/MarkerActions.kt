@@ -10,6 +10,7 @@ import dev.slne.surf.seasonalevents.core.client.rpc.markerRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
 import dev.slne.surf.seasonalevents.paper.command.message
 import dev.slne.surf.seasonalevents.paper.command.unavailableMessage
+import dev.slne.surf.seasonalevents.paper.i18n.language
 import dev.slne.surf.seasonalevents.paper.plugin
 import dev.slne.surf.seasonalevents.paper.render.FakeBlockRenderer.toLocation
 import dev.slne.surf.seasonalevents.paper.render.ViewService
@@ -30,10 +31,10 @@ object MarkerActions {
         val position = MarkerPosition(block.world.uid, block.x, block.y, block.z)
         val texture = snapshot.texture()
         val outcome = rpcCall { markerRpc.mark(eventId, position, snapshot.blockData, texture, player.uniqueId) }
-        if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage())
+        if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage(player.language()))
 
         val result = outcome.value
-        player.sendMessage(result.message())
+        player.sendMessage(result.message(player.language()))
         if (result !is MarkResult.Success) return
 
         ViewService.reloadAfterMarkerChange(eventId)
@@ -43,10 +44,10 @@ object MarkerActions {
     /** Removes the marker at [position] and puts the real block back. */
     suspend fun unmark(player: Player, position: MarkerPosition) {
         val outcome = rpcCall { markerRpc.unmark(position) }
-        if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage())
+        if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage(player.language()))
 
         val result = outcome.value
-        player.sendMessage(result.message())
+        player.sendMessage(result.message(player.language()))
         if (result !is UnmarkResult.Success) return
 
         ViewService.reloadAfterMarkerChange(result.marker.eventId)

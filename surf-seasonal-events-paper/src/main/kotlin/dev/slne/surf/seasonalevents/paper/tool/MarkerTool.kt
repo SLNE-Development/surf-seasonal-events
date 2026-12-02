@@ -4,6 +4,7 @@ import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.buildLore
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.seasonalevents.api.event.SeasonalEvent
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.plugin
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
@@ -15,15 +16,13 @@ object MarkerTool {
 
     private val eventIdKey by lazy { NamespacedKey(plugin, "marker_tool_event_id") }
 
-    fun create(event: SeasonalEvent): ItemStack = buildItem(Material.BLAZE_ROD) {
-        displayName {
-            primary("Marker-Werkzeug: ")
-            variableValue(event.name)
-        }
+    /** The tool for [event], named and described in [language]. */
+    fun create(language: String, event: SeasonalEvent): ItemStack = buildItem(Material.BLAZE_ROD) {
+        displayName { append(translate(language, "seasonal-events.tool.name", "event" to event.name)) }
         buildLore {
-            line { info("Linksklick auf einen Block: markieren") }
-            line { info("Rechtsklick auf einen Marker: entmarkieren") }
-            line { info("Shift + Rechtsklick auf einen Marker: Tag festlegen") }
+            line { append(translate(language, "seasonal-events.tool.lore-mark")) }
+            line { append(translate(language, "seasonal-events.tool.lore-unmark")) }
+            line { append(translate(language, "seasonal-events.tool.lore-day")) }
         }
         editPersistentDataContainer { it.set(eventIdKey, PersistentDataType.LONG, event.id.toLong()) }
     }
