@@ -15,29 +15,32 @@ import dev.slne.surf.seasonalevents.core.client.rpc.lootRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
 import dev.slne.surf.seasonalevents.paper.command.message
 import dev.slne.surf.seasonalevents.paper.command.unavailableMessage
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.plugin
+import dev.slne.surf.seasonalevents.paper.time.DayInput
 import io.papermc.paper.dialog.Dialog
 import kotlinx.coroutines.withContext
+import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
-import dev.slne.surf.seasonalevents.paper.time.DayInput
 import java.time.LocalDate
 
-// Dialogs of the loot editor. Built per show, because their click callbacks work once.
+// Dialogs of the loot editor, in the viewer's language. Built per show, because their click callbacks work once.
 
 private const val DAY_KEY = "day"
 
 /** Asks for the fixed day of [lootPackage] (`dd.MM.yyyy`, empty for none), then reopens the editor. */
-fun fixedDayDialog(event: SeasonalEvent, lootPackage: LootPackage, error: String? = null): Dialog = dialog {
+fun fixedDayDialog(language: String, event: SeasonalEvent, lootPackage: LootPackage, error: Component? = null): Dialog = dialog {
     base {
-        title { primary("Fester Tag: "); variableValue(lootPackage.name) }
+        title { append(translate(language, "seasonal-events.dialog.fixed-day.title", "package" to lootPackage.name)) }
         body {
-            plainMessage { info("An diesem Tag bekommt jeder Spieler dieses Paket, sofern er es noch nicht hat.") }
-            plainMessage { spacer("Format: TT.MM.JJJJ, leer lassen für keinen festen Tag.") }
-            if (error != null) plainMessage { error(error) }
+            plainMessage { append(translate(language, "seasonal-events.dialog.fixed-day.body")) }
+            plainMessage { append(translate(language, "seasonal-events.dialog.fixed-day.format")) }
+            if (error != null) plainMessage { append(error) }
         }
         input {
             text(DAY_KEY) {
-                label { text("Tag") }
+                label { append(translate(language, "seasonal-events.dialog.day-label")) }
                 initial(lootPackage.fixedDay?.let(LootItems::formatDay).orEmpty())
                 maxLength(10)
             }
@@ -46,20 +49,25 @@ fun fixedDayDialog(event: SeasonalEvent, lootPackage: LootPackage, error: String
     type {
         confirmation {
             yes {
-                label { success("Speichern") }
+                label { append(translate(language, "seasonal-events.dialog.save")) }
                 action {
                     customPlayerClick { response, player ->
                         val input = response.getText(DAY_KEY).orEmpty().trim()
                         val day = parseDay(input)
                             ?: return@customPlayerClick player.showDialog(
-                                fixedDayDialog(event, lootPackage, "„$input“ ist kein gültiges Datum."),
+                                fixedDayDialog(
+                                    language,
+                                    event,
+                                    lootPackage,
+                                    translate(language, "seasonal-events.dialog.invalid-date", "input" to input),
+                                ),
                             )
                         plugin.launch { setFixedDay(player, event, lootPackage, day.value) }
                     }
                 }
             }
             no {
-                label { text("Abbrechen") }
+                label { append(translate(language, "seasonal-events.dialog.cancel")) }
                 action { playerCallback { player -> reopenEditor(player, event, lootPackage.id) } }
             }
         }
@@ -67,30 +75,32 @@ fun fixedDayDialog(event: SeasonalEvent, lootPackage: LootPackage, error: String
 }
 
 /** Asks whether [lootPackage] should really be deleted; afterwards the overview opens. */
-fun deletePackageDialog(event: SeasonalEvent, lootPackage: LootPackage): Dialog = dialog {
+fun deletePackageDialog(language: String, event: SeasonalEvent, lootPackage: LootPackage): Dialog = dialog {
     base {
-        title { error("Paket löschen") }
+        title { append(translate(language, "seasonal-events.dialog.delete-package.title")) }
         body {
-            plainMessage { text("Willst du "); variableValue(lootPackage.name); text(" wirklich löschen?") }
-            plainMessage { spacer("Spieler, die es schon bekommen haben, behalten ihre Items.") }
+            plainMessage { append(translate(language, "seasonal-events.dialog.delete-package.question", "package" to lootPackage.name)) }
+            plainMessage { append(translate(language, "seasonal-events.dialog.delete-package.note")) }
         }
     }
     type {
         confirmation {
             yes {
-                label { error("Löschen") }
+                label { append(translate(language, "seasonal-events.dialog.delete-package.confirm")) }
                 action {
                     playerCallback { player ->
                         plugin.launch {
                             val outcome = rpcCall { lootRpc.delete(lootPackage.id) }
-                            player.sendMessage(if (outcome is RpcOutcome.Ok) outcome.value.message() else unavailableMessage())
+                            player.sendMessage(
+                                if (outcome is RpcOutcome.Ok) outcome.value.message(language) else unavailableMessage(language),
+                            )
                             withContext(plugin.entityDispatcher(player)) { openLootOverview(player, event) }
                         }
                     }
                 }
             }
             no {
-                label { text("Abbrechen") }
+                label { append(translate(language, "seasonal-events.dialog.cancel")) }
                 action { playerCallback { player -> reopenEditor(player, event, lootPackage.id) } }
             }
         }
@@ -106,17 +116,20 @@ private fun parseDay(input: String): Day? {
 }
 
 private suspend fun setFixedDay(player: Player, event: SeasonalEvent, lootPackage: LootPackage, day: LocalDate?) {
+    val language = player.language()
     val outcome = rpcCall { lootRpc.setFixedDay(lootPackage.id, day) }
-    if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage())
+    if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage(language))
 
     val result = outcome.value
     if (result is UpdateLootResult.FixedDayTaken) {
         withContext(plugin.entityDispatcher(player)) {
-            player.showDialog(fixedDayDialog(event, lootPackage, "An diesem Tag gibt es schon ein festes Paket."))
+            player.showDialog(
+                fixedDayDialog(language, event, lootPackage, translate(language, "seasonal-events.dialog.fixed-day.taken")),
+            )
         }
         return
     }
-    player.sendMessage(result.message())
+    player.sendMessage(result.message(language))
     reopenEditor(player, event, lootPackage.id)
 }
 
@@ -126,9 +139,10 @@ private suspend fun setFixedDay(player: Player, event: SeasonalEvent, lootPackag
  */
 fun toggleNpcReward(player: Player, event: SeasonalEvent, lootPackage: LootPackage) {
     plugin.launch {
+        val language = player.language()
         val outcome = rpcCall { lootRpc.setNpcReward(lootPackage.id, !lootPackage.npcReward) }
-        if (outcome !is RpcOutcome.Ok) return@launch player.sendMessage(unavailableMessage())
-        player.sendMessage(outcome.value.message())
+        if (outcome !is RpcOutcome.Ok) return@launch player.sendMessage(unavailableMessage(language))
+        player.sendMessage(outcome.value.message(language))
         reopenEditor(player, event, lootPackage.id)
     }
 }

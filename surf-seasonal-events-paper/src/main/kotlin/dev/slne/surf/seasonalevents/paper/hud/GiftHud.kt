@@ -2,12 +2,13 @@ package dev.slne.surf.seasonalevents.paper.hud
 
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.seasonalevents.api.progress.PlayerStatus
 import dev.slne.surf.seasonalevents.core.client.rpc.RpcOutcome
 import dev.slne.surf.seasonalevents.core.client.rpc.progressRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.plugin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,10 +43,7 @@ object GiftHud {
             is PlayerStatus.Daily -> status.found to status.total
             is PlayerStatus.Collect -> status.found to status.total
         }
-        val content = buildText {
-            success("Gefunden! ")
-            variableValue("$found/$total")
-        }
+        val content = translate(player.language(), "seasonal-events.hud.found", "count" to "$found/$total")
 
         withContext(plugin.entityDispatcher(player)) {
             if (!hudEnabled || !showInHud(player, content)) player.sendActionBar(content)

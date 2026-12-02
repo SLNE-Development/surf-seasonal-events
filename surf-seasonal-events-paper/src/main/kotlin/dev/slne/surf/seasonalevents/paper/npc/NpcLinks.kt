@@ -1,11 +1,11 @@
 package dev.slne.surf.seasonalevents.paper.npc
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.npc.api.SurfNpcApi
 import dev.slne.surf.npc.api.npc.Npc
 import dev.slne.surf.npc.api.npc.property.NpcProperty
 import dev.slne.surf.npc.api.npc.property.NpcPropertyType
 import dev.slne.surf.seasonalevents.api.event.SeasonalEvent
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import net.kyori.adventure.text.Component
 
 /**
@@ -31,14 +31,9 @@ internal object NpcLinks {
     fun names(): List<String> = SurfNpcApi.getNpcs().map { it.uniqueName }.sorted()
 
     /** A warning if the NPC [event] requires no longer exists, so nobody could start the search; else null. */
-    fun missingNpcWarning(event: SeasonalEvent): Component? {
+    fun missingNpcWarning(language: String, event: SeasonalEvent): Component? {
         val name = event.npcName ?: return null
         if (find(name) != null) return null
-        return buildText {
-            appendWarningPrefix()
-            warning("Der NPC ")
-            variableValue(name)
-            warning(" von ${event.name} existiert nicht mehr. Ohne ihn sieht niemand die Blöcke: lege ihn neu an oder entferne die Verknüpfung.")
-        }
+        return translate(language, "seasonal-events.npc.missing", "npc" to name, "event" to event.name)
     }
 }

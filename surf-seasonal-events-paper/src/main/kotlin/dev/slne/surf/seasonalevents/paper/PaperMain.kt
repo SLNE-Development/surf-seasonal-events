@@ -5,6 +5,7 @@ import dev.slne.surf.api.paper.inventory.framework.register
 import dev.slne.surf.seasonalevents.core.client.rabbit.RabbitService
 import dev.slne.surf.seasonalevents.paper.command.seasonalEventsCommand
 import dev.slne.surf.seasonalevents.paper.gui.lootOverviewView
+import dev.slne.surf.seasonalevents.paper.i18n.registerTranslations
 import dev.slne.surf.seasonalevents.paper.render.ViewService
 import dev.slne.surf.seasonalevents.paper.tick.EventTicker
 import org.bukkit.plugin.java.JavaPlugin
@@ -16,6 +17,8 @@ class PaperMain : SuspendingJavaPlugin() {
     private val ticker = EventTicker()
 
     override suspend fun onLoadAsync() {
+        registerTranslations(javaClass.classLoader, slF4JLogger)
+
         // Views must be registered before the shared view frame starts, before any suspending call.
         lootOverviewView.register()
     }

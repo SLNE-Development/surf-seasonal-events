@@ -28,14 +28,28 @@ import dev.slne.surf.seasonalevents.core.client.rpc.markerRpc
 import dev.slne.surf.seasonalevents.core.client.rpc.rpcCall
 import dev.slne.surf.seasonalevents.paper.command.message
 import dev.slne.surf.seasonalevents.paper.command.unavailableMessage
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.plain
+import dev.slne.surf.seasonalevents.paper.i18n.translate
 import dev.slne.surf.seasonalevents.paper.plugin
 import kotlinx.coroutines.withContext
 import org.bukkit.entity.Player
 
-/** What the overview is opened with: the event and its packages, loaded beforehand by [openLootOverview]. */
-private class LootOverviewData(val event: SeasonalEvent, val packages: List<LootPackage>, val markers: List<EventMarker>)
+/**
+ * What the overview is opened with: the event and its packages, loaded beforehand by [openLootOverview], and
+ * the viewer's language.
+ */
+private class LootOverviewData(
+    val event: SeasonalEvent,
+    val packages: List<LootPackage>,
+    val markers: List<EventMarker>,
+    val language: String,
+)
 
-/** All loot packages of an event; open it with [openLootOverview]. */
+/** A package of the overview with the language its icon is shown in. */
+private class PackageEntry(val lootPackage: LootPackage, val language: String)
+
+/** All loot packages of an event; open it with [openLootOverview]. The title is replaced per viewer on open. */
 val lootOverviewView: AbstractPaginatedSurfView = paginatedSurfView("Loot-Pakete") {
     settings {
         paginationViewRows(PaginationViewRows.THREE)
@@ -44,37 +58,41 @@ val lootOverviewView: AbstractPaginatedSurfView = paginatedSurfView("Loot-Pakete
 
     layoutTarget('P')
 
-    pagination<LootPackage> {
-        lazySource { ctx -> (ctx.initialData as LootOverviewData).packages }
-        itemFactory { lootPackage ->
-            withItem(packageIcon(lootPackage))
+    pagination<PackageEntry> {
+        lazySource { ctx ->
+            val data = ctx.initialData as LootOverviewData
+            data.packages.map { PackageEntry(it, data.language) }
+        }
+        itemFactory { entry ->
+            withItem(packageIcon(entry.language, entry.lootPackage))
             onItemClick {
                 val event = (initialData as LootOverviewData).event
                 closeForPlayer()
-                LootEditor.open(player, event, lootPackage)
+                LootEditor.open(player, event, entry.lootPackage)
             }
         }
     }
 
     onOpen {
-        val event = (initialData as LootOverviewData).event
-        modifyConfig { titleBuilder { primary("Loot: "); variableValue(event.name) } }
+        val data = initialData as LootOverviewData
+        modifyConfig { titleBuilder { append(translate(data.language, "seasonal-events.gui.overview.title", "event" to data.event.name)) } }
     }
 
     onFirstRender {
+        val language = (initialData as LootOverviewData).language
         slot(4, 1) {
-            withItem(closeIcon)
+            withItem(closeIcon(language))
             onItemClick { closeForPlayer() }
         }
         // The page indicator sits in the middle of this row, so the buttons stay at the edges.
         slot(4, 8) {
             onItemRender {
                 val data = initialData as LootOverviewData
-                item = lootInfoIcon(data.event, data.packages, data.markers)
+                item = lootInfoIcon(data.language, data.event, data.packages, data.markers)
             }
         }
         slot(4, 9) {
-            withItem(newPackageIcon)
+            withItem(newPackageIcon(language))
             onItemClick {
                 val event = (initialData as LootOverviewData).event
                 val viewer = player
@@ -88,23 +106,26 @@ val lootOverviewView: AbstractPaginatedSurfView = paginatedSurfView("Loot-Pakete
 /** Loads the packages of [event] and opens the overview with them; can be called from any thread. */
 fun openLootOverview(player: Player, event: SeasonalEvent) {
     plugin.launch {
+        val language = player.language()
         val outcome = rpcCall { lootRpc.findByEvent(event.id) to markerRpc.findByEvent(event.id) }
-        if (outcome !is RpcOutcome.Ok) return@launch player.sendMessage(unavailableMessage())
+        if (outcome !is RpcOutcome.Ok) return@launch player.sendMessage(unavailableMessage(language))
         withContext(plugin.entityDispatcher(player)) {
             val (packages, markers) = outcome.value
-            if (player.isOnline) lootOverviewView.open(player, LootOverviewData(event, packages, markers))
+            if (player.isOnline) lootOverviewView.open(player, LootOverviewData(event, packages, markers, language))
         }
     }
 }
 
-/** Creates "Paket N" and opens it in the editor right away. */
+/** Creates "Paket N" (in the creator's language) and opens it in the editor right away. */
 private suspend fun createPackage(player: Player, event: SeasonalEvent) {
+    val language = player.language()
     val existing = (rpcCall { lootRpc.findByEvent(event.id) } as? RpcOutcome.Ok)?.value?.size ?: 0
-    val outcome = rpcCall { lootRpc.create(event.id, "Paket ${existing + 1}") }
-    if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage())
+    val name = plain(language, "seasonal-events.gui.overview.new-package-name", "number" to (existing + 1).toString())
+    val outcome = rpcCall { lootRpc.create(event.id, name) }
+    if (outcome !is RpcOutcome.Ok) return player.sendMessage(unavailableMessage(language))
 
     val result = outcome.value
-    player.sendMessage(result.message())
+    player.sendMessage(result.message(language))
     if (result is UpdateLootResult.Success) {
         withContext(plugin.entityDispatcher(player)) { LootEditor.open(player, event, result.lootPackage) }
     }

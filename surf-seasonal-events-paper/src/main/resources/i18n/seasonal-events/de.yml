@@ -1,0 +1,267 @@
+# Texts of surf-seasonal-events (German). Format: surf-core docs/translations.md §4.
+
+# Shared
+seasonal-events.common.unavailable: '<error-prefix/><error>Das Event-System ist gerade nicht erreichbar.</error>'
+seasonal-events.common.event-not-found: '<error-prefix/><error>Das Event gibt es nicht mehr.</error>'
+seasonal-events.common.no-active-event: '<error-prefix/><error>Es läuft gerade kein Event.</error>'
+seasonal-events.command.invalid-date: '<error-prefix/><error>Ungültiges Datum. Beispiel: {example} oder none</error>'
+seasonal-events.command.unknown-event: '<error-prefix/><error>Unbekanntes Event ''{event}''.</error>'
+seasonal-events.confirm.button: '<error><bold>[HIER]</bold></error>'
+seasonal-events.confirm.hover: '<warning>Klicken zum Bestätigen</warning>'
+
+# Event states (coloured) and modes (plain words)
+seasonal-events.state.draft: '<warning>Entwurf</warning>'
+seasonal-events.state.active: '<success>Aktiv</success>'
+seasonal-events.state.ended: '<error>Beendet</error>'
+seasonal-events.mode.daily: 'Täglich'
+seasonal-events.mode.collect: 'Sammeln'
+
+# list
+seasonal-events.list.empty: '<info-prefix/><info>Es gibt noch keine Events.</info>'
+seasonal-events.list.title: '<primary>Events ({count})</primary>'
+seasonal-events.list.entry: '<var>{name}</var><spacer> - </spacer>{display-name}<spacer> - {mode}, </spacer>{state}'
+
+# info
+seasonal-events.info.name: '<key>Name: </key><var>{name}</var>'
+seasonal-events.info.mode: '<key>Modus: </key><var>{mode}</var>'
+seasonal-events.info.state: '<key>Zustand: </key>{state}'
+seasonal-events.info.marker-limit: '<key>Marker-Limit: </key><var>{limit}</var>'
+seasonal-events.info.daily-limit: '<key>Tageslimit: </key><var>{limit}</var>'
+seasonal-events.info.daily-limit-none: '<key>Tageslimit: </key><var>keins</var>'
+seasonal-events.info.created: '<key>Erstellt: </key><var>{date}</var>'
+seasonal-events.info.started: '<key>Gestartet: </key><var>{date}</var>'
+seasonal-events.info.end: '<key>Ende: </key><var>{date}</var>'
+seasonal-events.info.npc: '<key>NPC: </key><var>{npc}</var>'
+seasonal-events.info.npc-none: '<key>NPC: </key><var>keiner</var>'
+
+# create
+seasonal-events.create.success: '<success-prefix/><success>Event </success><var>{event}</var><success> wurde angelegt.</success>'
+seasonal-events.create.name-taken: '<error-prefix/><error>Ein Event mit dem Namen {event} gibt es schon.</error>'
+seasonal-events.create.invalid-name: '<error-prefix/><error>Der Name darf nicht leer und höchstens {max} Zeichen lang sein.</error>'
+seasonal-events.create.invalid-limit: '<error-prefix/><error>Das Marker-Limit muss mindestens 1 sein, das Tageslimit mindestens 0.</error>'
+
+# Why an event needs that many packages ({reason} of the *not-enough-packages* texts)
+seasonal-events.packages.reason-collect: '<error>Jeder gefundene Block gibt ein eigenes Paket, also braucht es eins pro Block.</error>'
+seasonal-events.packages.reason-daily: '<error>Jeder Tag mit Block gibt ein eigenes Paket. Ein Paket mit festem Tag zählt nur, wenn es an seinem Tag einen Block gibt.</error>'
+seasonal-events.packages.reason-generic: '<error>Jeder Spieler bekommt jedes Paket nur einmal, deshalb braucht das Event so viele.</error>'
+
+# start
+seasonal-events.start.success: '<success-prefix/><success>Event </success><var>{event}</var><success> wurde gestartet. Ende: {end}</success>'
+seasonal-events.start.another-active: '<error-prefix/><error>Es läuft schon das Event {event}. Stoppe es zuerst.</error>'
+seasonal-events.start.already-ended: '<error-prefix/><error>Ein beendetes Event kann nicht erneut gestartet werden.</error>'
+seasonal-events.start.no-markers: '<error-prefix/><error>Das Event hat noch keine markierten Blöcke.</error>'
+seasonal-events.start.no-packages: '<error-prefix/><error>Das Event hat noch kein Loot-Paket mit Items.</error>'
+seasonal-events.start.not-enough-packages-collect: "<error-prefix/><error>Zu wenige Loot-Pakete: </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Befülle {missing} weitere mit </error><var>{command}</var><error> oder entmarkiere Blöcke.</error>"
+seasonal-events.start.not-enough-packages-daily: "<error-prefix/><error>Zu wenige Loot-Pakete: </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Befülle {missing} weitere mit </error><var>{command}</var><error>, prüfe die festen Tage oder wähle ein früheres Ende.</error>"
+seasonal-events.start.npc-plugin-missing: '<warning-prefix/><warning>Das Event braucht den NPC {npc}, aber surf-npc läuft nicht. Ohne ihn sieht niemand die Blöcke.</warning>'
+
+# displayname, setend, npc
+seasonal-events.update.success: '<success-prefix/><success>Event </success><var>{event}</var><success> geändert. Anzeigename: </success>{display-name}<success>, Ende: </success><var>{end}</var>'
+seasonal-events.update.no-end: 'kein Ende'
+seasonal-events.update.already-ended: '<error-prefix/><error>Ein beendetes Event kann nicht mehr geändert werden.</error>'
+seasonal-events.update.not-enough-packages: "<error-prefix/><error>Mit diesem Ende hätte das Event zu wenige Pakete: </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Befülle zuerst {missing} weitere oder wähle ein früheres Ende.</error>"
+seasonal-events.update.invalid-display-name: '<error-prefix/><error>Der Anzeigename darf nicht leer und ohne Formatierung höchstens {max} Zeichen lang sein.</error>'
+seasonal-events.update.invalid-npc-name: '<error-prefix/><error>Der NPC-Name darf höchstens {max} Zeichen lang sein.</error>'
+
+# stop
+seasonal-events.stop.confirm: '<warning-prefix/><warning>Event {event} wirklich beenden? Das kann nicht rückgängig gemacht werden. </warning>{button}'
+seasonal-events.stop.no-longer-active: '<error-prefix/><error>Das Event {event} läuft nicht mehr.</error>'
+seasonal-events.stop.success: "<success-prefix/><success>Event </success><var>{event}</var><success> wurde beendet.</success>\n<info-prefix/><info>Die Blöcke sind ausgeblendet. Setze sie mit </info><var>{command}</var><info> zurück, erst dann ist dort wieder Bauen möglich.</info>"
+
+# delete
+seasonal-events.delete.confirm: '<warning-prefix/><warning>Event {event} mit allen Markern, Paketen und Fortschritten löschen? Das kann nicht rückgängig gemacht werden. </warning>{button}'
+seasonal-events.delete.success: '<success-prefix/><success>Event </success><var>{event}</var><success> wurde gelöscht.</success>'
+seasonal-events.delete.is-active: '<error-prefix/><error>Ein laufendes Event kann nicht gelöscht werden. Stoppe es zuerst.</error>'
+seasonal-events.delete.has-markers: '<error-prefix/><error>Das Event hat noch </error><var>{count}</var><error> markierte Blöcke, die in der Welt fehlen. Setze sie zuerst mit </error><var>{command}</var><error> zurück, sonst wären sie verloren.</error>'
+
+# edit
+seasonal-events.edit.entered: '<success-prefix/><success>Edit-Modus für </success><var>{event}</var><success> aktiv. Du siehst alle Marker und hast das Werkzeug erhalten.</success>'
+seasonal-events.edit.left: '<success-prefix/><success>Edit-Modus beendet.</success>'
+
+# restore
+seasonal-events.restore.confirm: '<warning-prefix/><warning>Alle Blöcke von {event} zurücksetzen und die Marker löschen? Das kann nicht rückgängig gemacht werden. </warning>{button}'
+seasonal-events.restore.success: '<success-prefix/><var>{count}</var><success> Blöcke von </success><var>{event}</var><success> wurden zurückgesetzt, die Marker sind gelöscht.</success>'
+seasonal-events.restore.is-active: '<error-prefix/><error>Ein laufendes Event kann nicht zurückgesetzt werden. Stoppe es zuerst.</error>'
+
+# copyloot
+seasonal-events.copyloot.same-event: '<error-prefix/><error>Quelle und Ziel sind dasselbe Event.</error>'
+seasonal-events.copyloot.no-packages: '<error-prefix/><error>{event} hat keine Pakete.</error>'
+seasonal-events.copyloot.copied: '<success-prefix/><var>{count}</var><success> Pakete von </success><var>{from}</var><success> nach </success><var>{to}</var><success> kopiert.</success>'
+seasonal-events.copyloot.copied-partly: '<warning-prefix/><var>{count}</var><success> Pakete von </success><var>{from}</var><success> nach </success><var>{to}</var><success> kopiert.</success><warning> Der Rest ist fehlgeschlagen, versuche es erneut.</warning>'
+seasonal-events.copyloot.fixed-days-skipped: '<warning-prefix/><warning>{count} feste Tage wurden nicht übernommen, setze sie im Ziel-Event neu.</warning>'
+
+# /seasonalevents without a subcommand: the player's progress
+seasonal-events.status.no-active-event: '<info-prefix/><info>Gerade läuft kein Event.</info>'
+seasonal-events.status.mode: '<key>Modus: </key><var>{mode}</var>'
+seasonal-events.status.ends: '<key>Endet: </key><var>{date}</var>'
+seasonal-events.status.progress: '<key>Fortschritt: </key>{bar}<spacer> </spacer><var>{count}</var>'
+seasonal-events.status.catch-up: '<key>Nachholen: </key><warning>{count, plural, one {# Block} other {# Blöcke}} von früheren Tagen</warning>'
+seasonal-events.status.remaining-today: '<key>Heute noch: </key><var>{count}</var>'
+seasonal-events.status.npc-visit: '<key>Start: </key><warning>Sprich zuerst mit dem Event-NPC, dann geht die Suche los!</warning>'
+seasonal-events.status.today-hidden: '<key>Heute: </key><info>Dein Block ist noch versteckt. Such ihn!</info>'
+seasonal-events.status.today-collected: '<key>Heute: </key><success>Block gefunden, morgen wartet ein neuer!</success>'
+seasonal-events.status.today-nothing-left: '<key>Heute: </key><success>Alle Belohnungen erhalten!</success>'
+seasonal-events.status.today-no-block: '<key>Heute: </key><spacer>Für dich ist heute kein Block da.</spacer>'
+
+# Clicking a block
+seasonal-events.collect.success: '<success-prefix/><success>Gefunden! Du hast </success><var>{count}</var><success> {count, plural, one {Item} other {Items}} erhalten.</success>'
+seasonal-events.collect.not-yours: '<error-prefix/><error>Dieser Block gehört nicht dir.</error>'
+seasonal-events.collect.already-collected: '<error-prefix/><error>Diesen Block hast du schon gefunden.</error>'
+seasonal-events.collect.daily-limit-reached: '<error-prefix/><error>Du hast für heute genug gefunden. Komm morgen wieder!</error>'
+seasonal-events.collect.nothing-left: '<error-prefix/><error>Du hast schon alle Belohnungen dieses Events erhalten.</error>'
+seasonal-events.collect.no-active-event: '<error-prefix/><error>Gerade läuft kein Event.</error>'
+seasonal-events.collect.package-unavailable: '<error-prefix/><error>Die Belohnung hat sich gerade geändert. Klicke noch einmal.</error>'
+seasonal-events.collect.inventory-full: '<error-prefix/><error>Dein Inventar ist zu voll für diese Belohnung. Mach Platz und klicke noch einmal.</error>'
+seasonal-events.hud.found: '<success>Gefunden! </success><var>{count}</var>'
+
+# Loot packages (chat)
+seasonal-events.loot.saved: '<success-prefix/><success>Paket </success><var>{package}</var><success> gespeichert.</success>'
+seasonal-events.loot.deleted: '<success-prefix/><success>Paket gelöscht.</success>'
+seasonal-events.loot.not-found: '<error-prefix/><error>Das Paket gibt es nicht mehr.</error>'
+seasonal-events.loot.fixed-day-taken: '<error-prefix/><error>An diesem Tag gibt es schon ein festes Paket in diesem Event.</error>'
+seasonal-events.loot.not-daily-event: '<error-prefix/><error>Feste Tage gibt es nur in DAILY-Events.</error>'
+seasonal-events.loot.event-ended: '<error-prefix/><error>Das Event ist beendet, seine Pakete können nicht mehr geändert werden.</error>'
+seasonal-events.loot.not-enough-packages-change: "<error-prefix/><error>Nach dieser Änderung hätte das laufende Event nur </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Lege zuerst ein weiteres Paket an und befülle es.</error>"
+seasonal-events.loot.not-enough-packages-delete: "<error-prefix/><error>Nach dem Löschen hätte das laufende Event nur </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Lege zuerst ein anderes Paket an und befülle es.</error>"
+seasonal-events.loot.already-handed-out: '<error-prefix/><error>Spieler haben dieses Paket schon auf der Map gefunden, es kann keine NPC-Belohnung mehr werden.</error>'
+seasonal-events.loot.npc-reward-needs-fixed-day: '<error-prefix/><error>Die NPC-Belohnung braucht einen festen Tag: ab diesem Tag gibt der NPC sie aus.</error>'
+seasonal-events.loot.npc-reward-taken: '<error-prefix/><error>Ein anderes Paket dieses Events ist schon die NPC-Belohnung.</error>'
+seasonal-events.loot.conflict: '<error-prefix/><error>Jemand anderes hat das Paket gerade gespeichert. Öffne es neu und ändere es dann.</error>'
+seasonal-events.loot.of-ended-event: '<error-prefix/><error>Das Event {event} ist beendet, seine Pakete können nicht mehr bearbeitet werden.</error>'
+seasonal-events.loot.items-returned: '<warning-prefix/><warning>Nicht gespeichert: Du hast die Items aus dem Paket zurückbekommen.</warning>'
+seasonal-events.loot.too-large: '<error-prefix/><error>Das Paket ist zu groß zum Speichern.</error>'
+
+# Marker tool (chat)
+seasonal-events.marker.marked: '<success-prefix/><success>Block markiert </success><spacer>(</spacer><var>{count}</var><spacer>)</spacer><success> bei </success><var>{position}</var>'
+seasonal-events.marker.unmarked: '<success-prefix/><success>Markierung entfernt </success><spacer>(</spacer><var>{count}</var><spacer>)</spacer><success> bei </success><var>{position}</var>'
+seasonal-events.marker.limit-reached: '<error-prefix/><error>Das Marker-Limit ist erreicht ({limit}/{limit}). Entmarkiere zuerst einen Block.</error>'
+seasonal-events.marker.not-enough-packages-mark: "<error-prefix/><error>Das laufende Event hätte dann mehr Blöcke als Pakete: </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Befülle zuerst ein weiteres Paket, dann kannst du markieren.</error>"
+seasonal-events.marker.already-marked: '<error-prefix/><error>Dieser Block ist schon markiert, in diesem oder einem anderen Event.</error>'
+seasonal-events.marker.mark-event-ended: '<error-prefix/><error>In einem beendeten Event kann nicht mehr markiert werden.</error>'
+seasonal-events.marker.tool-event-not-found: '<error-prefix/><error>Das Event des Werkzeugs gibt es nicht mehr.</error>'
+seasonal-events.marker.unsupported-block: '<error-prefix/><error>Blöcke mit Inhalt oder Daten (z. B. Kisten, Schilder, Banner) können nicht markiert werden, nur Köpfe und normale Blöcke.</error>'
+seasonal-events.marker.not-marked: '<error-prefix/><error>Dieser Block ist nicht markiert.</error>'
+seasonal-events.marker.no-permission: '<error-prefix/><error>Du darfst keine Blöcke markieren.</error>'
+seasonal-events.marker.day-random: '<success-prefix/><success>Der Block bei </success><var>{position}</var><success> gehört wieder zum Zufallspool.</success>'
+seasonal-events.marker.day-set: '<success-prefix/><success>Der Block bei </success><var>{position}</var><success> ist jetzt das Versteck vom </success><var>{day}</var><success>.</success>'
+seasonal-events.marker.not-found: '<error-prefix/><error>Diesen Marker gibt es nicht mehr.</error>'
+seasonal-events.marker.not-daily-event: '<error-prefix/><error>Tage können nur in DAILY-Events festgelegt werden.</error>'
+seasonal-events.marker.day-taken: '<error-prefix/><error>Auf diesen Tag ist schon ein anderer Block festgelegt.</error>'
+seasonal-events.marker.event-ended: '<error-prefix/><error>Das Event ist beendet, seine Marker können nicht mehr geändert werden.</error>'
+seasonal-events.marker.not-enough-packages-day: "<error-prefix/><error>Das laufende Event hätte dann zu wenige Pakete: </error><var>{count}</var><error> nutzbare Pakete.</error>\n<error-prefix/>{reason}\n<error-prefix/><error>Befülle zuerst ein weiteres Paket.</error>"
+
+# Marker tool (item)
+seasonal-events.tool.name: '<primary>Marker-Werkzeug: </primary><var>{event}</var>'
+seasonal-events.tool.lore-mark: '<info>Linksklick auf einen Block: markieren</info>'
+seasonal-events.tool.lore-unmark: '<info>Rechtsklick auf einen Marker: entmarkieren</info>'
+seasonal-events.tool.lore-day: '<info>Shift + Rechtsklick auf einen Marker: Tag festlegen</info>'
+
+# Loot menus
+seasonal-events.gui.overview.title: '<primary>Loot: </primary><var>{event}</var>'
+seasonal-events.gui.overview.new-package-name: 'Paket {number}'
+seasonal-events.gui.editor.title: '<primary>Paket: </primary><var>{package}</var>'
+seasonal-events.gui.close.name: '<primary><bold>Schließen</bold></primary>'
+seasonal-events.gui.close.description: '<spacer><smallcaps>Das Menü schließen</smallcaps></spacer>'
+seasonal-events.gui.new-package.name: '<success><bold>Neues Paket</bold></success>'
+seasonal-events.gui.new-package.description: '<spacer><smallcaps>Pakete ohne festen Tag werden zufällig vergeben</smallcaps></spacer>'
+seasonal-events.gui.back.name: '<primary><bold>Zurück</bold></primary>'
+seasonal-events.gui.back.description: '<spacer><smallcaps>Speichern und zur Übersicht</smallcaps></spacer>'
+seasonal-events.gui.delete.name: '<error><bold>Paket löschen</bold></error>'
+seasonal-events.gui.delete.description: '<spacer><smallcaps>Fragt vorher nach</smallcaps></spacer>'
+seasonal-events.gui.current: '<key>Aktuell: </key><var>{value}</var>'
+seasonal-events.gui.fixed-day.name: '<primary><bold>Fester Tag</bold></primary>'
+seasonal-events.gui.fixed-day.description-1: '<spacer><smallcaps>Optional: an diesem Tag bekommt jeder dieses Paket</smallcaps></spacer>'
+seasonal-events.gui.fixed-day.description-2: '<spacer><smallcaps>Ohne festen Tag ist es Teil des Zufallspools</smallcaps></spacer>'
+seasonal-events.gui.package.content: '<key>Inhalt: </key><var>{count} Stapel</var>'
+seasonal-events.gui.package.content-empty: '<key>Inhalt: </key><var>leer, wird nie vergeben</var>'
+seasonal-events.gui.package.distribution: '<key>Vergabe: </key><var>{value}</var>'
+seasonal-events.gui.package.click: '<spacer><smallcaps>Klicken zum Bearbeiten</smallcaps></spacer>'
+seasonal-events.gui.distribution.random: 'zufällig'
+seasonal-events.gui.distribution.npc: 'vom NPC ab {day}'
+seasonal-events.gui.distribution.fixed: 'fest am {day}'
+seasonal-events.gui.npc-reward.name: '<primary><bold>NPC-Belohnung</bold></primary>'
+seasonal-events.gui.npc-reward.on: 'an'
+seasonal-events.gui.npc-reward.off: 'aus'
+seasonal-events.gui.npc-reward.description-1: '<spacer><smallcaps>Der NPC übergibt dieses Paket ab seinem festen Tag,</smallcaps></spacer>'
+seasonal-events.gui.npc-reward.description-2: '<spacer><smallcaps>sobald alle Blöcke der Tage davor gefunden sind</smallcaps></spacer>'
+seasonal-events.gui.npc-reward.description-3: '<spacer><smallcaps>Braucht einen festen Tag, nur ein Paket pro Event</smallcaps></spacer>'
+seasonal-events.gui.npc-reward.click: '<spacer><smallcaps>Klicken zum Umschalten</smallcaps></spacer>'
+seasonal-events.gui.info.name: '<primary><bold>So werden Pakete vergeben</bold></primary>'
+seasonal-events.gui.info.daily-1: '<info>Jeder Spieler findet pro Tag einen Block</info>'
+seasonal-events.gui.info.daily-2: '<info>und bekommt dafür ein Paket.</info>'
+seasonal-events.gui.info.daily-3: '<info>Ein Paket mit festem Tag hat an dem Tag Vorrang,</info>'
+seasonal-events.gui.info.daily-4: '<info>sonst kommt ein zufälliges ohne festen Tag.</info>'
+seasonal-events.gui.info.daily-5: '<info>Ist ein Block auf einen Tag festgelegt, gilt er</info>'
+seasonal-events.gui.info.daily-6: '<info>für alle und kann später nachgeholt werden.</info>'
+seasonal-events.gui.info.daily-7: '<info>Die NPC-Belohnung gibt nur der NPC aus.</info>'
+seasonal-events.gui.info.collect-1: '<info>Jeder gefundene Block gibt ein zufälliges Paket.</info>'
+seasonal-events.gui.info.collect-2: '<info>Feste Tage gibt es in diesem Modus nicht.</info>'
+seasonal-events.gui.info.once-per-player: '<info>Jedes Paket bekommt ein Spieler höchstens einmal.</info>'
+seasonal-events.gui.info.usable: '<key>Nutzbare Pakete: </key><var>{count}</var>'
+seasonal-events.gui.info.fixed-days-hint: '<spacer><smallcaps>Feste Pakete zählen nur an Tagen mit Block</smallcaps></spacer>'
+seasonal-events.gui.info.needed-no-end: '<key>Benötigt: </key><var>1 pro Event-Tag (kein Enddatum gesetzt)</var>'
+seasonal-events.gui.info.needed-daily: '<key>Benötigt: </key><var>mindestens {count} (1 pro Tag mit Block)</var>'
+seasonal-events.gui.info.needed-collect: '<key>Benötigt: </key><var>mindestens {count} (1 pro Block)</var>'
+seasonal-events.gui.info.too-few: '<warning>Zu wenige Pakete: so kann das Event nicht starten.</warning>'
+seasonal-events.gui.info.fix-daily: '<warning>Noch {count} befüllen, feste Tage prüfen oder ein früheres Ende wählen.</warning>'
+seasonal-events.gui.info.fix-collect: '<warning>Noch {count} befüllen oder Blöcke entmarkieren.</warning>'
+
+# Dialogs of the loot editor and the marker tool
+seasonal-events.dialog.day-label: 'Tag'
+seasonal-events.dialog.save: '<success>Speichern</success>'
+seasonal-events.dialog.cancel: 'Abbrechen'
+seasonal-events.dialog.invalid-date: '<error>„{input}“ ist kein gültiges Datum.</error>'
+seasonal-events.dialog.fixed-day.title: '<primary>Fester Tag: </primary><var>{package}</var>'
+seasonal-events.dialog.fixed-day.body: '<info>An diesem Tag bekommt jeder Spieler dieses Paket, sofern er es noch nicht hat.</info>'
+seasonal-events.dialog.fixed-day.format: '<spacer>Format: TT.MM.JJJJ, leer lassen für keinen festen Tag.</spacer>'
+seasonal-events.dialog.fixed-day.taken: '<error>An diesem Tag gibt es schon ein festes Paket.</error>'
+seasonal-events.dialog.delete-package.title: '<error>Paket löschen</error>'
+seasonal-events.dialog.delete-package.question: 'Willst du <var>{package}</var> wirklich löschen?'
+seasonal-events.dialog.delete-package.note: '<spacer>Spieler, die es schon bekommen haben, behalten ihre Items.</spacer>'
+seasonal-events.dialog.delete-package.confirm: '<error>Löschen</error>'
+seasonal-events.dialog.marker-day.title: '<primary>Tag des Verstecks</primary>'
+seasonal-events.dialog.marker-day.body-1: '<info>An diesem Tag taucht der Block für alle Spieler auf und bleibt,</info>'
+seasonal-events.dialog.marker-day.body-2: '<info>bis sie ihn gefunden haben. So kann jeder verpasste Tage nachholen.</info>'
+seasonal-events.dialog.marker-day.format: '<spacer>Format: TT.MM.JJJJ, leer lassen für den Zufallspool.</spacer>'
+seasonal-events.dialog.marker-day.taken: '<error>Auf diesen Tag ist schon ein anderer Block festgelegt.</error>'
+
+# npc command
+seasonal-events.npc.unknown: '<error-prefix/><error>Unbekannter NPC ''{npc}''.</error>'
+seasonal-events.npc.link-failed: '<error-prefix/><error>Der NPC konnte nicht verknüpft werden, es bleibt alles wie vorher.</error>'
+seasonal-events.npc.linked: '<success-prefix/><success>Der NPC </success><var>{npc}</var><success> gehört jetzt zum Event </success><var>{event}</var><success>. Spieler sehen die Blöcke erst, nachdem sie einmal mit ihm gesprochen haben.</success>'
+seasonal-events.npc.linked-replacing: "<success-prefix/><success>Der NPC </success><var>{npc}</var><success> gehört jetzt zum Event </success><var>{event}</var><success>. Spieler sehen die Blöcke erst, nachdem sie einmal mit ihm gesprochen haben.</success>\n<info-prefix/><info>Er ersetzt </info><var>{previous}</var><info>, der nicht mehr für das Event spricht.</info>"
+seasonal-events.npc.not-linked: '<error-prefix/><error>Der NPC {npc} gehört nicht zum Event {event}.</error>'
+seasonal-events.npc.unlinked: '<success-prefix/><success>Der NPC </success><var>{npc}</var><success> gehört zu keinem Event mehr. Die Blöcke sind jetzt auch ohne NPC-Besuch sichtbar.</success>'
+seasonal-events.npc.missing: '<warning-prefix/><warning>Der NPC </warning><var>{npc}</var><warning> von {event} existiert nicht mehr. Ohne ihn sieht niemand die Blöcke: lege ihn neu an oder entferne die Verknüpfung.</warning>'
+
+# NPC reward refused
+seasonal-events.npc.reward.not-yet: '<error-prefix/><error>Das Geschenk gibt es erst, wenn alle anderen Geschenke gefunden sind.</error>'
+seasonal-events.npc.reward.already-claimed: '<error-prefix/><error>Dieses Geschenk hast du schon bekommen.</error>'
+seasonal-events.npc.reward.no-reward: '<error-prefix/><error>Für dieses Event gibt es kein Geschenk vom NPC.</error>'
+seasonal-events.npc.reward.no-active-event: '<error-prefix/><error>Das Event dieses Geschenks läuft nicht mehr.</error>'
+seasonal-events.npc.reward.not-visited: '<error-prefix/><error>Sprich zuerst mit dem Event-NPC.</error>'
+seasonal-events.npc.reward.package-unavailable: '<error-prefix/><error>Das Geschenk hat sich gerade geändert. Sprich den NPC noch einmal an.</error>'
+
+# What the event NPC says (dialogs)
+seasonal-events.npc.dialog.intro-1: '<info>Ho ho ho! Na, warst du denn auch artig?</info>'
+seasonal-events.npc.dialog.intro-2: '<info>Oh je, mir ist etwas Schlimmes passiert: Auf dem Weg hierher habe ich all meine Weihnachtsgeschenke verloren! Jetzt liegen sie überall am Central Spawn verstreut.</info>'
+seasonal-events.npc.dialog.intro-3: '<info>Jeden Tag kannst du eines davon wiederfinden. Und keine Sorge: Hast du einen Tag verpasst, läuft dir das Geschenk nicht weg.</info>'
+seasonal-events.npc.dialog.intro-4: '<info>Hilfst du mir, meine Geschenke wiederzufinden?</info>'
+seasonal-events.npc.dialog.intro-button: '<success>Na klar, ich helfe dir!</success>'
+seasonal-events.npc.dialog.reward-ready: '<info>Ho ho ho! Du hast es geschafft! Du hast alle meine verlorenen Geschenke wiedergefunden und damit Weihnachten gerettet. Als Dank bekommst du von mir das 24. Geschenk! Frohe Weihnachten!</info>'
+seasonal-events.npc.dialog.reward-button: '<success>Geschenk annehmen</success>'
+seasonal-events.npc.dialog.thanks-1: '<info>Ho ho ho! Ich hoffe, mein Geschenk gefällt dir.</info>'
+seasonal-events.npc.dialog.thanks-2: '<info>Ohne dich wären die Kinder dieses Jahr leer ausgegangen. Danke, dass du Weihnachten gerettet hast!</info>'
+seasonal-events.npc.dialog.wishes: '<info>Ich und das gesamte Serverteam wünschen dir frohe Weihnachten und einen guten Rutsch ins neue Jahr!</info>'
+seasonal-events.npc.dialog.wishes-button: '<success>Frohe Weihnachten!</success>'
+seasonal-events.npc.dialog.farewell: '<info>Ho ho ho! Dank dir liegen alle Geschenke wieder unter dem Baum.</info>'
+seasonal-events.npc.dialog.resting: '<info>Ho ho ho! Gerade gibt es bei mir nichts zu tun. Schau in der Weihnachtszeit wieder vorbei!</info>'
+seasonal-events.npc.dialog.bye-button: 'Bis bald!'
+seasonal-events.npc.dialog.reward-missing: '<info>{count, plural, one {Ho ho ho! Mir fehlt noch ein Geschenk. Bring es mir zurück, dann bekommst du von mir das 24. Geschenk!} other {Ho ho ho! Mir fehlen noch # Geschenke. Bring sie mir alle zurück, dann bekommst du von mir das 24. Geschenk!}}</info>'
+seasonal-events.npc.dialog.all-found: '<info>Ho ho ho! Du hast alle meine verlorenen Geschenke gefunden! Komm am {day} wieder zu mir, dann habe ich eine Überraschung für dich.</info>'
+seasonal-events.npc.dialog.today-hidden: '<info>Ho ho ho! Du hast dein heutiges Geschenk noch nicht gefunden. Halte die Augen offen und hilf mir, meine Geschenke wiederzufinden!</info>'
+seasonal-events.npc.dialog.today-found-rest: '<info>Ho ho ho! Ruh dich erst einmal aus. Morgen kannst du weiter suchen!</info>'
+seasonal-events.npc.dialog.today-found: '<info>Ho ho ho! Dein heutiges Geschenk hast du schon gefunden, danke!</info>'
+seasonal-events.npc.dialog.today-none: '<info>Ho ho ho! Heute habe ich zum Glück kein Geschenk verloren.</info>'
+seasonal-events.npc.dialog.open-earlier: '<info>{count, plural, one {Übrigens: Von den vergangenen Tagen liegt noch ein Geschenk herum. Das kannst du jederzeit nachholen!} other {Übrigens: Von den vergangenen Tagen liegen noch # Geschenke herum. Die kannst du jederzeit nachholen!}}</info>'
+seasonal-events.npc.dialog.found-count: '<key>Gefundene Geschenke: </key><var>{count}</var>'

@@ -17,6 +17,7 @@ import dev.slne.surf.seasonalevents.api.marker.EventMarker
 import dev.slne.surf.seasonalevents.api.marker.MarkerPosition
 import dev.slne.surf.seasonalevents.paper.collect.CollectService
 import dev.slne.surf.seasonalevents.paper.gui.markerDayDialog
+import dev.slne.surf.seasonalevents.paper.i18n.language
 import dev.slne.surf.seasonalevents.paper.plugin
 import dev.slne.surf.seasonalevents.paper.render.ViewService
 import dev.slne.surf.seasonalevents.paper.tool.MarkerActions
@@ -74,7 +75,7 @@ object FakeBlockClickListener : PacketListener {
     private suspend fun onClick(player: Player, marker: EventMarker, rightClick: Boolean) {
         if (MarkerTool.eventIdOf(player.inventory.itemInMainHand) != null) {
             if (rightClick && player.hasPermission(SeasonalEventsPermissions.COMMAND_EDIT)) {
-                if (player.isSneaking) player.showDialog(markerDayDialog(marker)) else MarkerActions.unmark(player, marker.position)
+                if (player.isSneaking) player.showDialog(markerDayDialog(player.language(), marker)) else MarkerActions.unmark(player, marker.position)
             }
             return
         }

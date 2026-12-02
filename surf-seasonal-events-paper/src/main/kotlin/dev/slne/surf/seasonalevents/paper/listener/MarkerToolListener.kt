@@ -1,8 +1,9 @@
 package dev.slne.surf.seasonalevents.paper.listener
 
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.seasonalevents.paper.command.errorMessage
 import dev.slne.surf.seasonalevents.paper.command.unsupportedBlockMessage
+import dev.slne.surf.seasonalevents.paper.i18n.language
+import dev.slne.surf.seasonalevents.paper.i18n.sendTranslated
 import dev.slne.surf.seasonalevents.paper.plugin
 import dev.slne.surf.seasonalevents.paper.tool.BlockSnapshot
 import dev.slne.surf.seasonalevents.paper.tool.MarkerActions
@@ -29,10 +30,10 @@ object MarkerToolListener : Listener {
 
         val player = event.player
         if (!player.hasPermission(SeasonalEventsPermissions.COMMAND_EDIT)) {
-            return player.sendMessage(errorMessage("Du darfst keine Blöcke markieren."))
+            return player.sendTranslated("seasonal-events.marker.no-permission")
         }
         val block = event.clickedBlock?.takeUnless { it.type.isAir } ?: return
-        if (!BlockSnapshot.isSupported(block)) return player.sendMessage(unsupportedBlockMessage())
+        if (!BlockSnapshot.isSupported(block)) return player.sendMessage(unsupportedBlockMessage(player.language()))
 
         val snapshot = BlockSnapshot.capture(block)
         plugin.launch { MarkerActions.mark(player, block, eventId, snapshot) }
